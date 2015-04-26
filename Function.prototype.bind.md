@@ -1,4 +1,4 @@
-函数绑定(Function binding) —— 解决如何在另一个函数中保持this上下文
+# 函数绑定(Function binding) —— 解决如何在另一个函数中保持this上下文
 
 Archibald 关于缓存 this 的微博(twitter)：
 
@@ -9,7 +9,7 @@ Jake Archibald: “我会为了作用域做任何事情，但是我不会使用 
 Sindre Sorhus：“在jQuery中使用$this，但是对于纯JS我不会，我会使用.bind()”
 
 
-浏览器支持
+＃＃浏览器支持
 
 Browser	Version support
 Chrome	7
@@ -46,11 +46,11 @@ Safari	5.1.4
     }
  
 
-适用的模式
+＃＃适用的模式
 
 在学习技术点的时候，我发现有用的不仅仅在于彻底学习和理解概念，更在于看看在手头的工作中有没有适用它的地方，或者比较接近它的的东西。我希望，下面的某些例子能够适用于你的代码或者解决你正在面对的问题。
 
-CLICK HANDLERS（点击处理函数）
+＃＃＃CLICK HANDLERS（点击处理函数）
 一个用途是记录点击事件（或者在点击之后执行一个操作），这可能需要我们在一个对象中存入一些信息，比如：
 
 var logger = {
@@ -70,7 +70,6 @@ document.querySelector('button').addEventListener('click', function(){
 
 我们可以使用如下更干净的方式：
 
-1
 document.querySelector('button').addEventListener('click', logger.updateCount.bind(logger));
 我们巧妙地使用了方便的 .bind() 函数来创建一个新的函数，而将它的作用域绑定为 logger 对象。
 
@@ -102,9 +101,6 @@ myView.render();
 
 我们稍微改写一下我们的代码，就在DOM节点加载后再安全的实例化我们的jQuery插件：
 
-
-//
- 
     afterRender: function () {
         this.$el.find('select').myPlugin();
     },
@@ -114,14 +110,10 @@ myView.render();
         setTimeout(this.afterRender, 0);        
     }
  
-//
 然而，我们获得的是 函数 .afterRender() 不能找到 的错误信息。
 
 我们接下来要做的，就是将.bind()使用到我们的代码中：
 
-
-//
- 
     afterRender: function () {
         this.$el.find('select').myPlugin();
     },
@@ -131,28 +123,18 @@ myView.render();
         setTimeout(this.afterRender.bind(this), 0);        
     }
  
-//
 现在，我们的 afterRender() 函数就能够在正确的上下文环境中执行了。
 
-梳理基于 QUERYSELECTORALL的事件绑定
+＃＃＃梳理基于 QUERYSELECTORALL的事件绑定
 如今的DOM API引入了很多非常有用的方法，比如 querySelector, querySelectorAll 和 classList接口，这些方法给DOM API带来了非常显著的进步。
 
 然而，迄今为止并没有一个真正的原生的为 NodeList 添加事件的方法。于是我们最终从 Array.prototype中剽窃了 forEach 方法来完成遍历，例如：
 
-1
-2
-3
 Array.prototype.forEach.call(document.querySelectorAll('.klasses'), function(el){
     el.addEventListener('click', someFunction);
 });
 仍然，我们可以做的更好，通过使用我们的好朋友 .bind()。
 
-1
-2
-3
-4
-5
-6
 var unboundForEach = Array.prototype.forEach,
     forEach = Function.prototype.call.bind(unboundForEach);
  
@@ -161,6 +143,6 @@ forEach(document.querySelectorAll('.klasses'), function (el) {
 });
 现在，我们拥有了一个简洁的遍历DOM节点的函数。
 
-结论
+＃＃结论
 正如你所看到的，.bind() 函数可以巧妙地运用于很多不同的用途，同时可以精简现有的代码。但愿这篇概述的内容，能够在你想在代码中使用.bind()（如果需要的话）时派上用场，并且帮助你更好地驾驭改变this值所带来的好处。
 
